@@ -49,7 +49,7 @@ public final class PlaybackService extends Service {
     @Override public int onStartCommand(Intent intent,int flags,int startId) {
         if(intent!=null && "STOP".equals(intent.getAction())) { stopSelf();return START_NOT_STICKY; }
         if(running) return START_NOT_STICKY;
-        // Opening the app or tapping Start begins a session. Null-intent system restarts do not.
+        // App opening, explicit Start or opted-in boot begins a session. Null-intent restarts do not.
         if(intent==null){stopSelf();return START_NOT_STICKY;}
         allowed=intent.getStringExtra("sender");if(allowed==null)allowed="";
         try {
@@ -62,7 +62,7 @@ public final class PlaybackService extends Service {
             receiver=new Thread(this::receive,"lan-receive");tcpReceiver=new Thread(this::receiveTcp,"lan-tcp");player=new Thread(this::play,"lan-play");
             receiver.start();tcpReceiver.start();player.start();
         } catch(Exception e){fail(e);}
-        // No hidden restarts or boot autostart. A foreground session stays alive across task dismissal.
+        // No process-death restart. A foreground session stays alive across task dismissal.
         return START_NOT_STICKY;
     }
     private Notification notification(String text) {

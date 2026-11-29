@@ -1,5 +1,13 @@
 # Validation — 20 November 2026
 
+## 0.2.2 optional boot startup — 29 November 2026
+
+- Installed version code 4 / version 0.2.2 on the same Galaxy A12 running Android 12. ADB UI inspection confirms the enabled boot switch is off and app-open startup is still on. Opening the updated app produced `Ready · TCP / UDP 48100` without tapping Start.
+- Nine Android unit tests pass, including four boot-policy checks for opt-in, Android version restrictions, duplicate boot delivery and legacy boot-count fallback. Lint and debug/test APK builds pass (zero lint errors; existing style/SDK/icon warnings and API-24-only attribute warnings remain).
+- A custom on-device instrumentation check passes: default off, device-protected preferences, sender restriction, one service dispatch when enabled, no duplicate dispatch at unlock, and no dispatch when disabled. It temporarily replaces boot preferences and restores them afterwards. A recording context intercepts service dispatch so this check does not reboot the phone or start audio.
+- Actual reboot / locked-boot execution and Android 6–11 / 13–14 have not been device-tested. Android 15+ boot playback startup is disabled to respect the platform restriction; policy tests cover that boundary. Samsung sleeping-app policy can still affect delivery.
+- This release preserves the 0.2.1 audio engine and Windows sender. The cancelled buffering changes were kept outside the release.
+
 ## 0.2.1 automatic mobile startup — 23 November 2026
 
 - Installed version code 3 / version 0.2.1 in place on the same Galaxy A12. A cold Activity launch, without tapping Start, produced a foreground PlaybackService and `READY port=48100`.

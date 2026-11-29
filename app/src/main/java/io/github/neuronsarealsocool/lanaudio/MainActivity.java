@@ -43,6 +43,16 @@ public final class MainActivity extends Activity {
             getPreferences(0).edit().putBoolean("auto_start",checked).apply();
             if(checked)startSpeaker(true);
         });
+        Switch boot=new Switch(this);
+        boot.setText("Start speaker on phone boot");
+        boolean bootSupported=BootPolicy.supported(Build.VERSION.SDK_INT);
+        boot.setChecked(bootSupported && StartupPreferences.enabled(this));
+        boot.setEnabled(bootSupported);boot.setPadding(0,dp(10),0,dp(10));column.addView(boot);
+        boot.setOnCheckedChangeListener((view,checked) ->
+            StartupPreferences.setEnabled(this,checked,getPreferences(0).getString("sender","")));
+        label(column,bootSupported
+            ?"Optional: start in the background after a restart, with the usual Stop notification. Off by default."
+            :"Android 15 and later block automatic playback-service startup at boot. Open the app to start the speaker.",14);
         button(column,"Start speaker",v -> startSpeaker(false));
         button(column,"Stop speaker",v -> stopService(new Intent(this,PlaybackService.class)));
         button(column,"Battery settings",v -> {
@@ -55,6 +65,7 @@ public final class MainActivity extends Activity {
         String ip=sender.getText().toString().trim();
         if (!ip.isEmpty() && !validIp(ip)) { sender.setError("Enter a numeric IPv4 address"); return; }
         getPreferences(0).edit().putString("sender",ip).apply();
+        StartupPreferences.saveSender(this,ip);
         if (Build.VERSION.SDK_INT>=33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED
                 && (!automatic || !getPreferences(0).getBoolean("notification_requested",false))) {
             getPreferences(0).edit().putBoolean("notification_requested",true).apply();
